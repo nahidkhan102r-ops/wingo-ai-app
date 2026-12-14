@@ -1,4 +1,3 @@
-
 name: Build WinGo Android APK
 
 on:
@@ -21,22 +20,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Extract Android project
         run: |
           mkdir -p appsrc
           unzip -q WinGoAI_Android_Starter.zip -d appsrc
 
-      - name: Find and build Android project
+      - name: Build Android APK
         run: |
-          WRAPPER=$(find appsrc -name gradlew -type f | head -n 1)
-          if [ -z "$WRAPPER" ]; then
-            echo "Gradle wrapper not found in ZIP"
+          SETTINGS=$(find appsrc -name settings.gradle -o -name settings.gradle.kts | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "settings.gradle not found"
             exit 1
           fi
-          PROJECT_DIR=$(dirname "$WRAPPER")
-          cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          PROJECT_DIR=$(dirname "$SETTINGS")
+          gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
